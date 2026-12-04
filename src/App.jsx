@@ -13,6 +13,13 @@ function useBooks() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
+
+  function retry() {
+    setLoading(true);
+    setError("");
+    setRetryCount((count) => count + 1);
+  }
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}data/books.json`)
@@ -29,16 +36,15 @@ function useBooks() {
         setBooks(data);
       })
       .catch(() => {
-        setError("Unable to load books. Please try again later.");
+        setError("Unable to load books. Please try again.");
       })
       .finally(() => {
         setLoading(false);
       });
-  }, []);
+  }, [retryCount]);
 
-  return { books, loading, error };
+  return { books, loading, error, retry };
 }
-
 function Home() {
   return (
     <>
@@ -59,7 +65,7 @@ function Home() {
 }
 
 function ExploreBooks() {
-  const { books, loading, error } = useBooks();
+const { books, loading, error, retry } = useBooks();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState("");
@@ -96,8 +102,15 @@ function ExploreBooks() {
   }
 
   if (error) {
-    return <p role="alert">{error}</p>;
-  }
+  return (
+    <>
+      <p role="alert">{error}</p>
+      <button type="button" onClick={retry}>
+        Retry
+      </button>
+    </>
+  );
+}
 
   return (
     <>
@@ -172,7 +185,7 @@ function ExploreBooks() {
 
 function BookDetails() {
   const { id } = useParams();
-  const { books, loading, error } = useBooks();
+ const { books, loading, error, retry } = useBooks();
 
   const book = books.find((item) => item.id === id);
 
@@ -181,8 +194,15 @@ function BookDetails() {
   }
 
   if (error) {
-    return <p role="alert">{error}</p>;
-  }
+  return (
+    <>
+      <p role="alert">{error}</p>
+      <button type="button" onClick={retry}>
+        Retry
+      </button>
+    </>
+  );
+}
 
   if (!book) {
     return (
@@ -215,7 +235,7 @@ function BookDetails() {
 }
 
 function ReadingPlanner() {
-  const { books, loading, error } = useBooks();
+  const { books, loading, error, retry } = useBooks();
   const [searchParams] = useSearchParams();
 
   const [selectedBook, setSelectedBook] = useState(
@@ -305,8 +325,15 @@ function ReadingPlanner() {
   }
 
   if (error) {
-    return <p role="alert">{error}</p>;
-  }
+  return (
+    <>
+      <p role="alert">{error}</p>
+      <button type="button" onClick={retry}>
+        Retry
+      </button>
+    </>
+  );
+}
 
   return (
     <>
