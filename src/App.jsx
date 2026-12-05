@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import {
   Link,
@@ -45,6 +44,7 @@ function useBooks() {
 
   return { books, loading, error, retry };
 }
+
 function Home() {
   return (
     <>
@@ -64,8 +64,24 @@ function Home() {
   );
 }
 
+function BookCard({ book }) {
+  return (
+    <article className="book-card">
+      <h3>
+        <Link to={`/books/${book.id}`}>
+          {book.title}
+        </Link>
+      </h3>
+
+      <p>Author: {book.creator}</p>
+      <p>Category: {book.category}</p>
+      <p>Reading time: {book.minutes} minutes</p>
+    </article>
+  );
+}
+
 function ExploreBooks() {
-const { books, loading, error, retry } = useBooks();
+  const { books, loading, error, retry } = useBooks();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState("");
@@ -102,15 +118,15 @@ const { books, loading, error, retry } = useBooks();
   }
 
   if (error) {
-  return (
-    <>
-      <p role="alert">{error}</p>
-      <button type="button" onClick={retry}>
-        Retry
-      </button>
-    </>
-  );
-}
+    return (
+      <>
+        <p role="alert">{error}</p>
+        <button type="button" onClick={retry}>
+          Retry
+        </button>
+      </>
+    );
+  }
 
   return (
     <>
@@ -166,17 +182,7 @@ const { books, loading, error, retry } = useBooks();
 
       <div className="book-grid">
         {filteredBooks.map((book) => (
-          <article key={book.id} className="book-card">
-            <h3>
-              <Link to={`/books/${book.id}`}>
-                {book.title}
-              </Link>
-            </h3>
-
-            <p>Author: {book.creator}</p>
-            <p>Category: {book.category}</p>
-            <p>Reading time: {book.minutes} minutes</p>
-          </article>
+          <BookCard key={book.id} book={book} />
         ))}
       </div>
     </>
@@ -185,7 +191,7 @@ const { books, loading, error, retry } = useBooks();
 
 function BookDetails() {
   const { id } = useParams();
- const { books, loading, error, retry } = useBooks();
+  const { books, loading, error, retry } = useBooks();
 
   const book = books.find((item) => item.id === id);
 
@@ -194,15 +200,15 @@ function BookDetails() {
   }
 
   if (error) {
-  return (
-    <>
-      <p role="alert">{error}</p>
-      <button type="button" onClick={retry}>
-        Retry
-      </button>
-    </>
-  );
-}
+    return (
+      <>
+        <p role="alert">{error}</p>
+        <button type="button" onClick={retry}>
+          Retry
+        </button>
+      </>
+    );
+  }
 
   if (!book) {
     return (
@@ -325,15 +331,15 @@ function ReadingPlanner() {
   }
 
   if (error) {
-  return (
-    <>
-      <p role="alert">{error}</p>
-      <button type="button" onClick={retry}>
-        Retry
-      </button>
-    </>
-  );
-}
+    return (
+      <>
+        <p role="alert">{error}</p>
+        <button type="button" onClick={retry}>
+          Retry
+        </button>
+      </>
+    );
+  }
 
   return (
     <>
